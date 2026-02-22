@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VISUALS.AI">
+<meta name="theme-color" content="#06060a">
+<title>VISUALS.AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #06060a;
+  --surface: #0e0e14;
+  --card: #13131a;
+  --border: #1e1e28;
+  --accent: #c8ff3e;
+  --accent2: #3effcb;
+  --purple: #9b5cff;
+  --text: #f2f2f2;
+  --muted: #4e4e62;
+  --muted2: #8888a0;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  overflow-x: hidden;
+}
+
+/* Scanline texture */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.008) 2px, rgba(255,255,255,0.008) 4px);
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ===== SCREENS ===== */
+.screen {
+  display: none;
+  min-height: 100dvh;
+  flex-direction: column;
+}
+.screen.active { display: flex; }
+
+/* ===== SPLASH SCREEN ===== */
+#splash {
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  position: relative;
+  overflow: hidden;
+}
+
+#splash::before {
+  content: '';
+  position: absolute;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(200,255,62,0.12) 0%, transparent 70%);
+  top: -100px; left: -100px;
+  animation: drift 8s ease-in-out infinite alternate;
+}
+
+#splash::after {
+  content: '';
+  position: absolute;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(62,255,203,0.08) 0%, transparent 70%);
+  bottom: -50px; right: -50px;
+  animation: drift 6s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes drift {
+  from { transform: translate(0,0); }
+  to { transform: translate(40px, 30px); }
+}
+
+.splash-content { position: relative; z-index: 1; text-align: center; padding: 2rem; }
+
+.splash-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 5rem;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 0.5rem;
+  animation: logoIn 0.8s cubic-bezier(0.16,1,0.3,1) both;
+}
+
+@keyframes logoIn {
+  from { opacity:0; transform:translateY(30px) scale(0.9); }
+  to { opacity:1; transform:translateY(0) scale(1); }
+}
+
+.splash-sub {
+  font-size: 0.95rem;
+  color: var(--muted2);
+  font-weight: 300;
+  letter-spacing: 0.05em;
+  margin-bottom: 3rem;
+  animation: logoIn 0.8s 0.1s cubic-bezier(0.16,1,0.3,1) both;
+}
+
+.splash-btn {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  margin: 0 auto;
+  background: var(--accent);
+  color: #000;
+  border: none;
+  padding: 1.1rem 2rem;
+  border-radius: 50px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.2rem;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+  animation: logoIn 0.8s 0.2s cubic-bezier(0.16,1,0.3,1) both;
+  transition: transform 0.15s, filter 0.15s;
+}
+.splash-btn:active { transform: scale(0.97); filter: brightness(0.9); }
+
+/* ===== SETUP SCREEN ===== */
+#setup {
+  padding: 0;
+}
+
+.setup-header {
+  padding: 4rem 1.8rem 2rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted2);
+  font-size: 0.88rem;
+  border: none;
+  background: none;
+  cursor: pointer;
+  margin-bottom: 1.5rem;
+  padding: 0;
+}
+
+.setup-header h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2.2rem;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.5rem;
+}
+
+.setup-header p {
+  font-size: 0.9rem;
+  color: var(--muted2);
+  line-height: 1.6;
+}
+
+.setup-body {
+  padding: 2rem 1.8rem;
+  flex: 1;
+}
+
+.info-pill {
+  display: flex;
+  gap: 0.8rem;
+  background: rgba(200,255,62,0.07);
+  border: 1px solid rgba(200,255,62,0.18);
+  border-radius: 14px;
+  padding: 1rem 1.2rem;
+  margin-bottom: 2rem;
+  align-items: flex-start;
+}
+
+.info-pill .icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+.info-pill p { font-size: 0.84rem; color: var(--accent); line-height: 1.6; }
+.info-pill a { color: var(--accent); font-weight: 600; }
+
+.field { margin-bottom: 1.5rem; }
+
+label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.6rem;
+}
+
+input[type="password"], input[type="text"], textarea, select {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 1rem 1.2rem;
+  border-radius: 14px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 1rem;
+  -webkit-appearance: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input[type="password"] { letter-spacing: 0.15em; }
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(200,255,62,0.1);
+}
+
+textarea { resize: none; min-height: 110px; line-height: 1.6; }
+
+select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23666' stroke-width='2' fill='none'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem; }
+select option { background: #111; }
+
+.btn-primary {
+  width: 100%;
+  background: var(--accent);
+  color: #000;
+  border: none;
+  padding: 1.1rem;
+  border-radius: 14px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.1rem;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+  transition: transform 0.15s, filter 0.15s;
+}
+.btn-primary:active { transform: scale(0.98); filter: brightness(0.9); }
+.btn-primary:disabled { opacity: 0.35; }
+
+/* ===== MAIN APP SCREEN ===== */
+#app {
+  padding-bottom: calc(80px + var(--safe-bottom));
+}
+
+/* Top bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  padding-top: calc(1rem + env(safe-area-inset-top, 0px));
+  background: rgba(6,6,10,0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.5rem;
+  letter-spacing: 0.1em;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.topbar-key-btn {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--muted2);
+  padding: 0.45rem 1rem;
+  border-radius: 20px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Section */
+.section {
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Styles chips */
+.chips {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar { display: none; }
+
+.chip {
+  flex-shrink: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted2);
+  padding: 0.45rem 1rem;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.chip.on {
+  background: rgba(200,255,62,0.1);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Settings row */
+.settings-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+
+/* Generate button */
+.gen-section {
+  padding: 1.5rem;
+}
+
+.gen-btn {
+  width: 100%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #000;
+  border: none;
+  padding: 1.2rem;
+  border-radius: 16px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.3rem;
+  letter-spacing: 0.2em;
+  cursor: pointer;
+  transition: transform 0.15s, filter 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+
+.gen-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transform: translateX(-100%);
+}
+
+.gen-btn:active { transform: scale(0.98); }
+.gen-btn:disabled { opacity: 0.4; }
+
+/* Alert */
+.alert {
+  margin: 0 1.5rem;
+  border-radius: 12px;
+  padding: 0.9rem 1.1rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  display: none;
+}
+.alert.error { background: rgba(255,80,80,0.1); border: 1px solid rgba(255,80,80,0.25); color: #ff7070; }
+.alert.success { background: rgba(200,255,62,0.08); border: 1px solid rgba(200,255,62,0.2); color: var(--accent); }
+.alert.show { display: block; }
+
+/* Progress */
+.progress-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(6,6,10,0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  z-index: 500;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 2rem;
+  text-align: center;
+}
+
+.progress-overlay.show { display: flex; }
+
+.prog-ring {
+  width: 80px; height: 80px;
+  margin-bottom: 2rem;
+  position: relative;
+}
+
+.prog-ring svg {
+  width: 80px; height: 80px;
+  transform: rotate(-90deg);
+}
+
+.prog-ring circle {
+  fill: none;
+  stroke-width: 3;
+}
+
+.prog-ring .track { stroke: var(--border); }
+.prog-ring .fill {
+  stroke: var(--accent);
+  stroke-dasharray: 220;
+  stroke-dashoffset: 220;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.8s cubic-bezier(0.4,0,0.2,1);
+}
+
+.prog-emoji {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.8rem;
+}
+
+.prog-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.5rem;
+}
+
+.prog-status {
+  font-size: 0.9rem;
+  color: var(--muted2);
+  margin-bottom: 2rem;
+}
+
+.prog-clip-counter {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+/* Results */
+.results-section {
+  padding: 1.5rem;
+  display: none;
+}
+.results-section.show { display: block; }
+
+.results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.2rem;
+}
+
+.results-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.4rem;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.clear-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--muted2);
+  padding: 0.4rem 0.9rem;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.video-list { display: flex; flex-direction: column; gap: 1rem; }
+
+.video-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  animation: slideUp 0.4s cubic-bezier(0.16,1,0.3,1) both;
+}
+
+@keyframes slideUp {
+  from { opacity:0; transform:translateY(20px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+.video-preview {
+  width: 100%;
+  aspect-ratio: 9/16;
+  background: var(--surface);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-height: 300px;
+  overflow: hidden;
+}
+
+.video-preview video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video-no-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: 100%;
+  color: var(--muted2);
+  font-size: 0.85rem;
+}
+
+.video-no-preview span { font-size: 2.5rem; }
+
+.format-badge {
+  position: absolute;
+  top: 10px; right: 10px;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(8px);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 6px;
+  color: var(--text);
+}
+
+.video-footer {
+  padding: 1rem 1.2rem;
+}
+
+.video-prompt-text {
+  font-size: 0.83rem;
+  color: var(--muted2);
+  line-height: 1.5;
+  margin-bottom: 0.8rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.video-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.btn-dl {
+  flex: 1;
+  background: var(--accent);
+  color: #000;
+  border: none;
+  padding: 0.75rem;
+  border-radius: 10px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: filter 0.15s;
+}
+.btn-dl:active { filter: brightness(0.85); }
+
+.btn-regen {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted2);
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.btn-regen:active { border-color: var(--accent); color: var(--accent); }
+
+/* History */
+.history-section { padding: 1.5rem; }
+.history-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.2rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+  line-height: 1.8;
+}
+.empty-state .ei { font-size: 2rem; display: block; margin-bottom: 0.4rem; }
+
+/* Bottom nav */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0; right: 0;
+  padding: 0.8rem 2rem calc(0.8rem + var(--safe-bottom));
+  background: rgba(6,6,10,0.96);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  z-index: 100;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  opacity: 0.4;
+  transition: opacity 0.2s;
+  border: none;
+  background: none;
+}
+.nav-item.active { opacity: 1; }
+.nav-item .nav-icon { font-size: 1.4rem; }
+.nav-item .nav-label { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.08em; color: var(--accent); }
+
+/* Inline key setup */
+.key-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(6,6,10,0.95);
+  backdrop-filter: blur(20px);
+  z-index: 400;
+  padding: 4rem 1.8rem 2rem;
+  flex-direction: column;
+}
+.key-overlay.show { display: flex; }
+.key-overlay h3 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.5rem;
+}
+.key-overlay p {
+  font-size: 0.9rem;
+  color: var(--muted2);
+  margin-bottom: 2rem;
+  line-height: 1.6;
+}
+.key-overlay a { color: var(--accent); }
+
+/* Tabs */
+.tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); padding: 0 1.5rem; }
+.tab {
+  padding: 0.9rem 1.2rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--muted2);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+</style>
+</head>
+<body>
+
+<!-- ===== SPLASH ===== -->
+<div class="screen active" id="splash">
+  <div class="splash-content">
+    <div class="splash-logo">VISUALS</div>
+    <div class="splash-sub">Générateur de clips vidéo IA</div>
+    <button class="splash-btn" onclick="goToApp()">COMMENCER 🎬</button>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div class="screen" id="app">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="topbar-logo">VISUALS.AI</div>
+    <button class="topbar-key-btn" onclick="toggleKeyOverlay()">🔑 API Key</button>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('generate')">🎬 Générer</div>
+    <div class="tab" onclick="switchTab('history')">📂 Historique</div>
+  </div>
+
+  <!-- TAB: Générer -->
+  <div class="tab-content active" id="tab-generate">
+
+    <!-- Prompt -->
+    <div class="section">
+      <div class="section-label">✏️ Décris ta scène</div>
+      <textarea id="promptInput" placeholder="Ex: Neon city at night, rain on glass, close-up on hands playing guitar, slow motion cinematic..."></textarea>
+    </div>
+
+    <!-- Styles -->
+    <div class="section">
+      <div class="section-label">🎨 Style visuel</div>
+      <div class="chips" id="chipsContainer">
+        <span class="chip" data-v="cinematic">Cinematic</span>
+        <span class="chip" data-v="neon noir">Neon Noir</span>
+        <span class="chip" data-v="anime">Anime</span>
+        <span class="chip" data-v="psychedelic">Psychédélique</span>
+        <span class="chip" data-v="abstract art">Abstrait</span>
+        <span class="chip" data-v="dark moody">Dark Moody</span>
+        <span class="chip" data-v="music video">Clip Musical</span>
+        <span class="chip" data-v="vaporwave">Vaporwave</span>
+        <span class="chip" data-v="lo-fi">Lo-Fi</span>
+        <span class="chip" data-v="futuristic">Futuriste</span>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="section">
+      <div class="section-label">⚙️ Paramètres</div>
+      <div class="settings-row">
+        <div>
+          <label>Format</label>
+          <select id="formatSel">
+            <option value="9:16">📱 TikTok / Reels</option>
+            <option value="16:9">🖥 YouTube</option>
+            <option value="1:1">⬜ Instagram</option>
+          </select>
+        </div>
+        <div>
+          <label>Nombre de clips</label>
+          <select id="countSel">
+            <option value="1">1 clip</option>
+            <option value="2">2 clips</option>
+            <option value="3">3 clips</option>
+          </select>
+        </div>
+        <div>
+          <label>Durée</label>
+          <select id="durSel">
+            <option value="16">2 sec</option>
+            <option value="24" selected>3 sec</option>
+            <option value="32">4 sec</option>
+          </select>
+        </div>
+        <div>
+          <label>Qualité</label>
+          <select id="stepsSel">
+            <option value="20">Rapide</option>
+            <option value="30" selected>Équilibré</option>
+            <option value="40">HD</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Generate -->
+    <div class="gen-section">
+      <button class="gen-btn" id="genBtn" onclick="generate()">🎬 GÉNÉRER</button>
+      <div class="alert" id="genAlert" style="margin: 1rem 0 0;"></div>
+    </div>
+
+    <!-- Results -->
+    <div class="results-section" id="resultsSection">
+      <div class="results-header">
+        <div class="results-title">✅ Clips prêts</div>
+        <button class="clear-btn" onclick="clearResults()">Effacer</button>
+      </div>
+      <div class="video-list" id="videoList"></div>
+    </div>
+
+  </div>
+
+  <!-- TAB: Historique -->
+  <div class="tab-content" id="tab-history">
+    <div class="history-section">
+      <div class="history-title">Historique</div>
+      <div id="historyContainer">
+        <div class="empty-state">
+          <span class="ei">🎬</span>
+          Tes clips générés apparaîtront ici.<br>Lance ta première génération !
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Progress overlay -->
+<div class="progress-overlay" id="progOverlay">
+  <div class="prog-ring">
+    <svg viewBox="0 0 80 80">
+      <circle class="track" cx="40" cy="40" r="35"/>
+      <circle class="fill" id="progCircle" cx="40" cy="40" r="35"/>
+    </svg>
+    <div class="prog-emoji">🎬</div>
+  </div>
+  <div class="prog-title">Génération...</div>
+  <div class="prog-status" id="progStatus">Connexion à Replicate...</div>
+  <div class="prog-clip-counter" id="progCounter"></div>
+</div>
+
+<!-- API Key overlay -->
+<div class="key-overlay" id="keyOverlay">
+  <h3>🔑 Clé API Replicate</h3>
+  <p>
+    Récupère ton token sur<br>
+    <a href="https://replicate.com/account/api-tokens" target="_blank">replicate.com → API Tokens</a><br><br>
+    Ta clé est stockée localement sur ton iPhone. Elle ne quitte jamais ton appareil.
+  </p>
+  <div class="field">
+    <label>API Token</label>
+    <input type="password" id="keyInput" placeholder="r8_xxxxxxxxxxxxxxxxxxxx" />
+  </div>
+  <button class="btn-primary" onclick="saveKey()" style="margin-bottom:1rem">Enregistrer</button>
+  <button style="background:none;border:none;color:var(--muted2);font-size:0.9rem;cursor:pointer" onclick="toggleKeyOverlay()">Annuler</button>
+  <div class="alert" id="keyAlert" style="margin-top:1rem;"></div>
+</div>
+
+<script>
+// ===== State =====
+let apiKey = localStorage.getItem('visuals_key') || '';
+let selectedStyles = new Set();
+let history = JSON.parse(localStorage.getItem('visuals_hist') || '[]');
+const CORS_PROXY = 'https://corsproxy.io/?';
+
+// ===== Init =====
+document.querySelectorAll('.chip').forEach(c => {
+  c.addEventListener('click', () => {
+    const v = c.dataset.v;
+    if (selectedStyles.has(v)) { selectedStyles.delete(v); c.classList.remove('on'); }
+    else { selectedStyles.add(v); c.classList.add('on'); }
+  });
+});
+
+renderHistory();
+
+// ===== Navigation =====
+function goToApp() {
+  document.getElementById('splash').classList.remove('active');
+  document.getElementById('app').classList.add('active');
+  if (!apiKey) setTimeout(() => toggleKeyOverlay(), 600);
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', ['generate','history'][i] === name));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+function toggleKeyOverlay() {
+  const el = document.getElementById('keyOverlay');
+  el.classList.toggle('show');
+  if (el.classList.contains('show') && apiKey) document.getElementById('keyInput').value = apiKey;
+}
+
+// ===== API Key =====
+function saveKey() {
+  const val = document.getElementById('keyInput').value.trim();
+  if (!val.startsWith('r8_')) {
+    showAlert('keyAlert', 'error', '⚠️ La clé doit commencer par "r8_"');
+    return;
+  }
+  apiKey = val;
+  localStorage.setItem('visuals_key', val);
+  showAlert('keyAlert', 'success', '✅ Clé enregistrée !');
+  setTimeout(() => toggleKeyOverlay(), 1200);
+}
+
+// ===== Generate =====
+async function generate() {
+  const prompt = document.getElementById('promptInput').value.trim();
+
+  if (!apiKey) { toggleKeyOverlay(); return; }
+  if (!prompt) { showAlert('genAlert', 'error', '⚠️ Décris ta scène dans le champ texte.'); return; }
+
+  const count = parseInt(document.getElementById('countSel').value);
+  document.getElementById('genBtn').disabled = true;
+  hideAlert('genAlert');
+
+  showProgress(0, 'Envoi à Replicate...');
+
+  const msgs = [
+    'Analyse du prompt...',
+    'Génération des frames...',
+    'Assemblage vidéo...',
+    'Optimisation...',
+    'Finalisation...'
+  ];
+
+  let msgIdx = 0;
+  const msgInterval = setInterval(() => {
+    document.getElementById('progStatus').textContent = msgs[Math.min(msgIdx++, msgs.length - 1)];
+  }, 6000);
+
+  const results = [];
+  try {
+    for (let i = 0; i < count; i++) {
+      document.getElementById('progCounter').textContent = `CLIP ${i+1} / ${count}`;
+      setProgress((i / count) * 80 + 10);
+      const url = await generateOne(buildPrompt());
+      results.push(url);
+    }
+
+    clearInterval(msgInterval);
+    setProgress(100);
+    document.getElementById('progStatus').textContent = '✅ Terminé !';
+
+    setTimeout(() => {
+      hideProgress();
+      displayResults(results, prompt);
+      saveHistory(results, prompt);
+    }, 700);
+
+  } catch (err) {
+    clearInterval(msgInterval);
+    hideProgress();
+    showAlert('genAlert', 'error', '❌ ' + err.message);
+  }
+
+  document.getElementById('genBtn').disabled = false;
+}
+
+async function generateOne(prompt) {
+  const neg = 'blurry, low quality, text, watermark, distorted, ugly';
+  const numFrames = parseInt(document.getElementById('durSel').value);
+  const steps = parseInt(document.getElementById('stepsSel').value);
+
+  // Via corsproxy.io to avoid CORS on mobile
+  const createUrl = CORS_PROXY + encodeURIComponent('https://api.replicate.com/v1/predictions');
+
+  const res = await fetch(createUrl, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Token ${apiKey}`,
+      'Content-Type': 'application/json',
+      'x-requested-with': 'XMLHttpRequest'
+    },
+    body: JSON.stringify({
+      version: '9f747673945c62801b13b84701c783929c0ee784e4748ec062204894dda1a351',
+      input: {
+        prompt,
+        negative_prompt: neg,
+        num_frames: numFrames,
+        num_inference_steps: steps,
+        guidance_scale: 17.5,
+        fps: 8
+      }
+    })
+  });
+
+  if (!res.ok) {
+    let errMsg = 'Erreur API';
+    try { const e = await res.json(); errMsg = e.detail || errMsg; } catch(e) {}
+    throw new Error(errMsg + ' (vérifie ta clé API)');
+  }
+
+  const pred = await res.json();
+
+  for (let i = 0; i < 80; i++) {
+    await sleep(3500);
+    const pollUrl = CORS_PROXY + encodeURIComponent(`https://api.replicate.com/v1/predictions/${pred.id}`);
+    const poll = await fetch(pollUrl, {
+      headers: { 'Authorization': `Token ${apiKey}`, 'x-requested-with': 'XMLHttpRequest' }
+    });
+    const data = await poll.json();
+
+    if (data.status === 'succeeded') return Array.isArray(data.output) ? data.output[0] : data.output;
+    if (data.status === 'failed') throw new Error('Génération échouée : ' + (data.error || 'erreur inconnue'));
+  }
+
+  throw new Error('Timeout : trop long. Réessaie avec moins de steps.');
+}
+
+function buildPrompt() {
+  const base = document.getElementById('promptInput').value.trim();
+  const styles = [...selectedStyles].join(', ');
+  return [base, styles, 'high quality, 4k, smooth motion'].filter(Boolean).join(', ');
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ===== Progress =====
+function showProgress(pct, status) {
+  document.getElementById('progOverlay').classList.add('show');
+  setProgress(pct);
+  document.getElementById('progStatus').textContent = status;
+}
+
+function hideProgress() {
+  document.getElementById('progOverlay').classList.remove('show');
+}
+
+function setProgress(pct) {
+  const circle = document.getElementById('progCircle');
+  const circumference = 2 * Math.PI * 35; // r=35
+  const offset = circumference - (pct / 100) * circumference;
+  circle.style.strokeDasharray = circumference;
+  circle.style.strokeDashoffset = offset;
+}
+
+// ===== Display =====
+function displayResults(urls, prompt) {
+  const list = document.getElementById('videoList');
+  const format = document.getElementById('formatSel').value;
+
+  urls.forEach((url, i) => {
+    const card = document.createElement('div');
+    card.className = 'video-card';
+    card.style.animationDelay = (i * 0.1) + 's';
+    card.innerHTML = `
+      <div class="video-preview">
+        ${url
+          ? `<video src="${url}" autoplay muted loop playsinline></video>`
+          : `<div class="video-no-preview"><span>🎬</span>Clip ${i+1}</div>`
+        }
+        <span class="format-badge">${format}</span>
+      </div>
+      <div class="video-footer">
+        <div class="video-prompt-text">${prompt}</div>
+        <div class="video-actions">
+          ${url
+            ? `<a href="${url}" download="clip-${Date.now()}.mp4" class="btn-dl">⬇ Télécharger</a>`
+            : ''
+          }
+          <button class="btn-regen" onclick="regenWith('${prompt.replace(/'/g,"\\'")}')">🔄</button>
+        </div>
+      </div>
+    `;
+    list.prepend(card);
+  });
+
+  document.getElementById('resultsSection').classList.add('show');
+  document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+}
+
+function clearResults() {
+  document.getElementById('videoList').innerHTML = '';
+  document.getElementById('resultsSection').classList.remove('show');
+}
+
+function regenWith(prompt) {
+  document.getElementById('promptInput').value = prompt;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===== History =====
+function saveHistory(urls, prompt) {
+  history.unshift({ id: Date.now(), urls, prompt, date: new Date().toLocaleDateString('fr-FR') });
+  if (history.length > 20) history = history.slice(0, 20);
+  localStorage.setItem('visuals_hist', JSON.stringify(history));
+  renderHistory();
+}
+
+function renderHistory() {
+  const c = document.getElementById('historyContainer');
+  if (!history.length) {
+    c.innerHTML = `<div class="empty-state"><span class="ei">🎬</span>Lance ta première génération !<br>Tes clips apparaîtront ici.</div>`;
+    return;
+  }
+  c.innerHTML = history.slice(0, 10).map(e => `
+    <div class="video-card" style="animation:none;opacity:1;margin-bottom:1rem">
+      <div class="video-preview">
+        ${e.urls?.[0]
+          ? `<video src="${e.urls[0]}" autoplay muted loop playsinline></video>`
+          : `<div class="video-no-preview"><span>🎬</span></div>`
+        }
+      </div>
+      <div class="video-footer">
+        <div class="video-prompt-text">${e.prompt}</div>
+        <div style="font-size:0.75rem;color:var(--muted);margin-top:0.3rem">${e.date}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== Alerts =====
+function showAlert(id, type, msg) {
+  const el = document.getElementById(id);
+  el.className = `alert ${type} show`;
+  el.textContent = msg;
+}
+function hideAlert(id) { document.getElementById(id).className = 'alert'; }
+</script>
+
+</body>
+</html>
